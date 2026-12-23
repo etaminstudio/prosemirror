@@ -5,8 +5,9 @@ require "strscan"
 module Prosemirror
   module HTML
     # Splits HTML into pieces of about `size` bytes, between top-level elements, so Herb can parse
-    # them one at a time: its memory grows to hundreds of times the size of the input it parses
-    # (https://github.com/marcoroth/herb/issues/2839). Once Herb fixes it, this class can probably be removed.
+    # them one at a time: the tree of a whole document takes over a hundred times the size of its HTML in
+    # memory, even with Herb 0.11.2, which halves it (https://github.com/marcoroth/herb/issues/2839). See
+    # https://github.com/etaminstudio/prosemirror/issues/49 for measurements.
     #
     # It only cuts where it can follow the structure: when a closing tag doesn't match the last open
     # element, as with unclosed or implicitly closed elements, the rest stays in one piece. HTML with
@@ -47,10 +48,13 @@ module Prosemirror
             name = lowercase(scanner[1])
             break unless scanner.skip(TAG_REST)
 
-            if RAW_TEXT_TAGS.include?(name)
-              break unless scanner.skip_until(%r{</#{Regexp.escape(name)}\s*>}i)
-            elsif !VOID_TAGS.include?(name) && !self_closing?(html, scanner.pos)
-              open << name
+            # As Herb, which closes even raw text elements written with `/>`.
+            unless VOID_TAGS.include?(name) || self_closing?(html, scanner.pos)
+              if RAW_TEXT_TAGS.include?(name)
+                break unless scanner.skip_until(%r{</#{Regexp.escape(name)}\s*>}i)
+              else
+                open << name
+              end
             end
           else
             next
