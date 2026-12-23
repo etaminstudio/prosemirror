@@ -12,6 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         ruby: ["3.3", "3.4", "4.0"]
+        gemfile: [Gemfile, gemfiles/phlex_2.gemfile]
+    env:
+      BUNDLE_GEMFILE: ${{ matrix.gemfile }}
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1

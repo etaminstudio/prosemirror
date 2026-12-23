@@ -27,7 +27,7 @@ Gem::Specification.new do |spec|
   spec.files = Dir.chdir(__dir__) do
     `git ls-files -z`.split("\x0").reject do |f|
       (File.expand_path(f) == __FILE__) ||
-        f.start_with?(*%w[benchmark/ bin/ test/ spec/ features/ .git .circleci .standard.yml appveyor Gemfile Rakefile])
+        f.start_with?(*%w[benchmark/ bin/ gemfiles/ test/ spec/ features/ .git .circleci .standard.yml appveyor Gemfile Rakefile])
     end
   end
   spec.bindir = "exe"
@@ -37,6 +37,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "literal", "~> 1.9"
   # 2.4.2 fixes XSS protection bypasses (GHSA-4859-2mvh-r787, GHSA-fxxw-9rf3-3f2w) and a memory
   # exhaustion (GHSA-jjpx-qcfc-pqwp)
-  spec.add_dependency "phlex", "~> 2.4", ">= 2.4.2"
+  spec.add_dependency "phlex", ">= 2.4.2", "< 4"
   spec.add_dependency "zeitwerk", "~> 2.6"
 end
