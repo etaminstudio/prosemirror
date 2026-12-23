@@ -1,0 +1,6 @@
+# frozen_string_literal: true
+
+# The main Gemfile, with Phlex 2 instead of the latest version, to test both.
+eval_gemfile "../Gemfile"
+
+gem "phlex", "~> 2.4"

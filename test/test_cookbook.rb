@@ -171,4 +171,15 @@ class TestCookbook < Minitest::Test
     assert_equal [item.call(paragraph(text("a")))], document.to_h.dig("content", 1, "content")
     assert_equal "imageBlock", document.to_h.dig("content", 2, "content", 0, "content", -1, "type")
   end
+
+  def test_compile_components_at_boot
+    skip "Phlex 2 has no precompile" unless Phlex::Compiler.respond_to?(:precompile)
+
+    schema = Prosemirror::Schema.tiptap.with(ImageBlock)
+    [*schema.nodes, *schema.marks].each { |type| Phlex::Compiler.precompile(type) }
+
+    assert Phlex::Compiler.compiled?(Prosemirror::Nodes::Paragraph)
+    assert Phlex::Compiler.compiled?(ImageBlock)
+    assert_equal "<p>Hi</p>", render(doc(paragraph(text("Hi"))), schema: schema)
+  end
 end

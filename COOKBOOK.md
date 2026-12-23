@@ -192,3 +192,18 @@ word_count(document.transform { |node| (node.type == :code_block) ? nil : node }
 ```
 
 Languages written without spaces between words, like Chinese or Japanese, need a segmenter instead.
+
+## Compile components at boot
+
+Phlex 3 compiles each component the first time it renders, which can make the first render in a process take a few hundred milliseconds. To compile the types when the app boots instead, for example in a Rails initializer:
+
+```ruby
+Rails.application.config.after_initialize do
+  next unless Rails.env.production?
+
+  schema = Prosemirror.schema
+  [*schema.nodes, *schema.marks].each { |type| Phlex::Compiler.precompile(type) }
+end
+```
+
+Phlex 2 doesn't compile components when they render, and has no `precompile`.

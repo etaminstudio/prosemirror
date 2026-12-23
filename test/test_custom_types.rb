@@ -89,7 +89,7 @@ class TestCustomTypes < Minitest::Test
     assert_equal ['URL could not be resolved: "gid://app/Page/0"'], reported
   end
 
-  # Phlex 2.4.1 checks attribute values against Date without loading it: https://github.com/yippee-fun/phlex/issues/974
+  # Phlex 2.4.2 checks attribute values against Date without loading it: https://github.com/yippee-fun/phlex/issues/974
   def test_array_attribute_values_without_rails
     callout = Class.new(Prosemirror::NodeType) do
       type_name :callout
