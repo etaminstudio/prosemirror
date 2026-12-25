@@ -46,6 +46,19 @@ class TestHTMLSplitter < Minitest::Test
     assert_equal ["<p <br/>b</p><p>c</p>"], split("<p <br/>b</p><p>c</p>")
   end
 
+  def test_keeps_the_rest_whole_after_an_unclosed_quote
+    html = "<p>a</p><hr a=' <pre title='a>b'> x y"
+
+    assert_equal ["<p>a</p>", "<hr a=' <pre title='a>b'> x y"], split(html)
+    assert_equal Prosemirror.from_html(html).to_h, import_in_pieces(html).to_h
+  end
+
+  def test_reads_all_forms_of_attributes
+    tags = [%(<p a b="1" c='2' d=3>), %(<p\n  a = "1"\n>), %(<p data-a:b.c="<b>" >), "<P A=1>"]
+
+    tags.each { |tag| assert_equal ["#{tag}x</p>", "<hr a />", "y"], split("#{tag}x</p><hr a />y") }
+  end
+
   def test_erb_is_not_split
     assert_equal ["<p>a</p><% if x %><p>b</p><% end %>"], split("<p>a</p><% if x %><p>b</p><% end %>")
   end

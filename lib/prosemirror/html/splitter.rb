@@ -9,9 +9,9 @@ module Prosemirror
     # memory, even with Herb 0.11.2, which halves it (https://github.com/marcoroth/herb/issues/2839). See
     # https://github.com/etaminstudio/prosemirror/issues/49 for measurements.
     #
-    # It only cuts where it can follow the structure: when a closing tag doesn't match the last open
-    # element, as with unclosed or implicitly closed elements, the rest stays in one piece. HTML with
-    # ERB tags isn't split, since Herb groups ERB blocks with the HTML between them.
+    # It only cuts where it can follow the structure: when a tag is malformed, or a closing tag doesn't match
+    # the last open element, as with unclosed or implicitly closed elements, the rest stays in one piece.
+    # HTML with ERB tags isn't split, since Herb groups ERB blocks with the HTML between them.
     # @api private
     class Splitter
       # As Herb's lists.
@@ -21,9 +21,10 @@ module Prosemirror
       RAW_TEXT_TAGS = %w[script style iframe xmp noembed noframes textarea title].to_set.freeze
 
       NAME = /[a-zA-Z][^\s\/>]*/
-      # The rest of an opening tag: attributes, with quoted values that can hold `>`. It doesn't match an
-      # unfinished tag, followed by another one: Herb doesn't end it at the other's `>`.
-      TAG_REST = /(?:[^<>"']|"[^"]*"|'[^']*')*>/
+      # The rest of a well-formed opening tag: attributes after whitespace, with quotes only around whole values,
+      # which can hold `>`. It doesn't match an unfinished tag or an unclosed quote, which Herb recovers from in
+      # its own way. The group is atomic, so that a long malformed tag doesn't backtrack.
+      TAG_REST = %r{(?>(?:\s+[^\s<>"'=/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>=`]+(?=[\s>])))?)*)\s*/?>}
 
       def initialize(size)
         @size = size
