@@ -54,7 +54,7 @@ class TestHTMLSplitter < Minitest::Test
   end
 
   def test_reads_all_forms_of_attributes
-    tags = [%(<p a b="1" c='2' d=3>), %(<p\n  a = "1"\n>), %(<p data-a:b.c="<b>" >), "<P A=1>"]
+    tags = [%(<p a b="1" c='2' d=3>), %(<p\n  a = "1"\n>), %(<p data-a:b.c="<b>" >), "<P A=1>", "<p a=/x?b=1&c=2>", %(<p a="1"b='2'c>)]
 
     tags.each { |tag| assert_equal ["#{tag}x</p>", "<hr a />", "y"], split("#{tag}x</p><hr a />y") }
   end

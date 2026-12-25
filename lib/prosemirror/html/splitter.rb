@@ -21,10 +21,18 @@ module Prosemirror
       RAW_TEXT_TAGS = %w[script style iframe xmp noembed noframes textarea title].to_set.freeze
 
       NAME = /[a-zA-Z][^\s\/>]*/
-      # The rest of a well-formed opening tag: attributes after whitespace, with quotes only around whole values,
-      # which can hold `>`. It doesn't match an unfinished tag or an unclosed quote, which Herb recovers from in
-      # its own way. The group is atomic, so that a long malformed tag doesn't backtrack.
-      TAG_REST = %r{(?>(?:\s+[^\s<>"'=/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>=`]+(?=[\s>])))?)*)\s*/?>}
+      # The rest of an opening tag. It doesn't match an unfinished tag or an unclosed quote, which Herb recovers
+      # from in its own way: attributes have quotes only around whole values, and follow whitespace, or a quoted
+      # value without `<`. The group is atomic, so that a long malformed tag doesn't backtrack.
+      TAG_REST = %r{
+        (?>(?:
+          (?:\s+|(?<=["'])) [^\s<>"'=/]+
+          (?:\s*=\s*(?:
+            "[^"]*"(?=[\s/>]) | '[^']*'(?=[\s/>]) | "[^"<]*" | '[^'<]*' | [^\s"'<>=`][^\s"'<>`]*(?=[\s>])
+          ))?
+        )*)
+        \s*/?>
+      }x
 
       def initialize(size)
         @size = size
