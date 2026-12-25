@@ -21,8 +21,9 @@ module Prosemirror
       RAW_TEXT_TAGS = %w[script style iframe xmp noembed noframes textarea title].to_set.freeze
 
       NAME = /[a-zA-Z][^\s\/>]*/
-      # The rest of an opening tag: attributes, with quoted values that can hold `>`.
-      TAG_REST = /(?:[^>"']|"[^"]*"|'[^']*')*>/
+      # The rest of an opening tag: attributes, with quoted values that can hold `>`. It doesn't match an
+      # unfinished tag, followed by another one: Herb doesn't end it at the other's `>`.
+      TAG_REST = /(?:[^<>"']|"[^"]*"|'[^']*')*>/
 
       def initialize(size)
         @size = size

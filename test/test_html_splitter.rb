@@ -38,6 +38,14 @@ class TestHTMLSplitter < Minitest::Test
     assert_equal "<p>x</p>", Prosemirror.from_html(html).to_html
   end
 
+  def test_keeps_the_rest_whole_after_an_unfinished_tag
+    html = %(<p>a</p><script src="x" <br/><p>b</p><p>c</p>)
+
+    assert_equal ["<p>a</p>", %(<script src="x" <br/><p>b</p><p>c</p>)], split(html)
+    assert_equal Prosemirror.from_html(html).to_h, import_in_pieces(html).to_h
+    assert_equal ["<p <br/>b</p><p>c</p>"], split("<p <br/>b</p><p>c</p>")
+  end
+
   def test_erb_is_not_split
     assert_equal ["<p>a</p><% if x %><p>b</p><% end %>"], split("<p>a</p><% if x %><p>b</p><% end %>")
   end
