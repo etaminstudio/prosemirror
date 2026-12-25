@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 - Supports Phlex 3, along with Phlex 2.4.2 and later. The HTML is the same with both.
+- HTML import could give a different document for HTML over 64 KB with a malformed tag, like `<p <br/>` or `<p title='>`, or a self-closed `<textarea/>`, `<script/>` or other raw text tag, depending on where it was cut to be parsed in pieces.
 
 ## [1.1.1] - 2026-11-23
 
